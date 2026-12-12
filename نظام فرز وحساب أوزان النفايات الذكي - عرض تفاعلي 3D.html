@@ -1,0 +1,1824 @@
+<!DOCTYPE html>
+<!-- saved from url=(0041)file:///C:/Users/Lenovo/Downloads/3d.html -->
+<html lang="ar" dir="rtl"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام فرز وحساب أوزان النفايات الذكي - عرض تفاعلي 3D</title>
+    <!-- Tailwind CSS -->
+    <script src="./نظام فرز وحساب أوزان النفايات الذكي - عرض تفاعلي 3D_files/saved_resource"></script>
+    <!-- Google Fonts: Cairo & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com/">
+    <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="">
+    <link href="./نظام فرز وحساب أوزان النفايات الذكي - عرض تفاعلي 3D_files/css2" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="./نظام فرز وحساب أوزان النفايات الذكي - عرض تفاعلي 3D_files/all.min.css">
+    <!-- Three.js & OrbitControls -->
+    <script src="./نظام فرز وحساب أوزان النفايات الذكي - عرض تفاعلي 3D_files/three.min.js.download"></script>
+    <script src="./نظام فرز وحساب أوزان النفايات الذكي - عرض تفاعلي 3D_files/OrbitControls.js.download"></script>
+
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background-color: #0b1120;
+            color: #f8fafc;
+            user-select: none;
+        }
+
+        .mono-font {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        #canvas-container {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1;
+        }
+
+        /* 3D Floating Labels */
+        .pin-label {
+            position: absolute;
+            transform: translate(-50%, -100%);
+            pointer-events: auto;
+            cursor: pointer;
+            transition: opacity 0.25s ease, transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+            z-index: 10;
+        }
+
+        .pin-label:hover {
+            transform: translate(-50%, -108%) scale(1.06);
+            z-index: 25;
+        }
+
+        .pin-label.active-pin .pin-badge {
+            background: linear-gradient(135deg, #0ea5e9, #2563eb);
+            border-color: #7dd3fc;
+            box-shadow: 0 0 20px rgba(14, 165, 233, 0.7);
+            color: #ffffff;
+        }
+
+        .pin-stem {
+            width: 2px;
+            height: 16px;
+            background: linear-gradient(to bottom, rgba(56, 189, 248, 0.9), rgba(56, 189, 248, 0.1));
+            margin: 0 auto;
+        }
+
+        .pin-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 9999px;
+            background-color: #38bdf8;
+            box-shadow: 0 0 10px #38bdf8;
+            margin: -2px auto 0;
+        }
+
+        /* Custom Scrollbar for Side Panel */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.5);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(56, 189, 248, 0.35);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(56, 189, 248, 0.65);
+        }
+
+        /* Glassmorphism Panels */
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.82);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(148, 163, 184, 0.16);
+        }
+
+        /* Range Slider */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            height: 6px;
+            background: #1e293b;
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.2);
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 16px;
+            width: 16px;
+            border-radius: 50%;
+            background: #38bdf8;
+            cursor: pointer;
+            margin-top: -6px;
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.8);
+        }
+    </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.pointer-events-auto{pointer-events:auto}.fixed{position:fixed}.inset-0{inset:0px}.bottom-3{bottom:0.75rem}.bottom-4{bottom:1rem}.left-3{left:0.75rem}.left-4{left:1rem}.right-3{right:0.75rem}.right-4{right:1rem}.top-20{top:5rem}.top-3{top:0.75rem}.z-10{z-index:10}.z-20{z-index:20}.z-30{z-index:30}.mb-1{margin-bottom:0.25rem}.mb-2{margin-bottom:0.5rem}.mb-2\.5{margin-bottom:0.625rem}.ml-1{margin-left:0.25rem}.mt-0\.5{margin-top:0.125rem}.mt-1{margin-top:0.25rem}.mt-3{margin-top:0.75rem}.line-clamp-1{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1}.inline-block{display:inline-block}.flex{display:flex}.grid{display:grid}.hidden{display:none}.h-10{height:2.5rem}.h-11{height:2.75rem}.h-2{height:0.5rem}.h-32{height:8rem}.h-7{height:1.75rem}.h-8{height:2rem}.h-9{height:2.25rem}.w-10{width:2.5rem}.w-11{width:2.75rem}.w-2{width:0.5rem}.w-8{width:2rem}.w-80{width:20rem}.w-full{width:100%}.w-px{width:1px}.w-9{width:2.25rem}.min-w-0{min-width:0px}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.translate-y-40{--tw-translate-y:10rem;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.translate-x-\[110\%\]{--tw-translate-x:110%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.transform{transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@keyframes pulse{50%{opacity:.5}}.animate-pulse{animation:pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-3\.5{gap:0.875rem}.gap-4{gap:1rem}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.whitespace-nowrap{white-space:nowrap}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-amber-500\/30{border-color:rgb(245 158 11 / 0.3)}.border-emerald-500\/30{border-color:rgb(16 185 129 / 0.3)}.border-emerald-500\/40{border-color:rgb(16 185 129 / 0.4)}.border-indigo-400\/30{border-color:rgb(129 140 248 / 0.3)}.border-indigo-500\/40{border-color:rgb(99 102 241 / 0.4)}.border-sky-400\/40{border-color:rgb(56 189 248 / 0.4)}.border-sky-500\/25{border-color:rgb(14 165 233 / 0.25)}.border-sky-500\/30{border-color:rgb(14 165 233 / 0.3)}.border-sky-500\/40{border-color:rgb(14 165 233 / 0.4)}.border-slate-700{--tw-border-opacity:1;border-color:rgb(51 65 85 / var(--tw-border-opacity, 1))}.border-slate-700\/70{border-color:rgb(51 65 85 / 0.7)}.border-slate-700\/80{border-color:rgb(51 65 85 / 0.8)}.border-slate-800{--tw-border-opacity:1;border-color:rgb(30 41 59 / var(--tw-border-opacity, 1))}.border-slate-800\/80{border-color:rgb(30 41 59 / 0.8)}.border-slate-600\/80{border-color:rgb(71 85 105 / 0.8)}.border-sky-400{--tw-border-opacity:1;border-color:rgb(56 189 248 / var(--tw-border-opacity, 1))}.border-rose-500\/40{border-color:rgb(244 63 94 / 0.4)}.bg-amber-500\/15{background-color:rgb(245 158 11 / 0.15)}.bg-amber-500\/20{background-color:rgb(245 158 11 / 0.2)}.bg-amber-950\/80{background-color:rgb(69 26 3 / 0.8)}.bg-emerald-400{--tw-bg-opacity:1;background-color:rgb(52 211 153 / var(--tw-bg-opacity, 1))}.bg-emerald-500\/15{background-color:rgb(16 185 129 / 0.15)}.bg-emerald-500\/20{background-color:rgb(16 185 129 / 0.2)}.bg-emerald-600\/25{background-color:rgb(5 150 105 / 0.25)}.bg-emerald-950\/80{background-color:rgb(2 44 34 / 0.8)}.bg-indigo-500\/30{background-color:rgb(99 102 241 / 0.3)}.bg-indigo-950\/80{background-color:rgb(30 27 75 / 0.8)}.bg-sky-500\/15{background-color:rgb(14 165 233 / 0.15)}.bg-sky-500\/20{background-color:rgb(14 165 233 / 0.2)}.bg-sky-600{--tw-bg-opacity:1;background-color:rgb(2 132 199 / var(--tw-bg-opacity, 1))}.bg-sky-600\/25{background-color:rgb(2 132 199 / 0.25)}.bg-sky-950\/40{background-color:rgb(8 47 73 / 0.4)}.bg-sky-950\/80{background-color:rgb(8 47 73 / 0.8)}.bg-slate-700\/70{background-color:rgb(51 65 85 / 0.7)}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.bg-slate-800\/80{background-color:rgb(30 41 59 / 0.8)}.bg-slate-800\/90{background-color:rgb(30 41 59 / 0.9)}.bg-slate-900\/60{background-color:rgb(15 23 42 / 0.6)}.bg-slate-900\/70{background-color:rgb(15 23 42 / 0.7)}.bg-slate-900\/80{background-color:rgb(15 23 42 / 0.8)}.bg-slate-950\/90{background-color:rgb(2 6 23 / 0.9)}.bg-slate-800\/70{background-color:rgb(30 41 59 / 0.7)}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-slate-900\/90{background-color:rgb(15 23 42 / 0.9)}.bg-sky-950\/50{background-color:rgb(8 47 73 / 0.5)}.bg-rose-600\/25{background-color:rgb(225 29 72 / 0.25)}.bg-gradient-to-br{background-image:linear-gradient(to bottom right, var(--tw-gradient-stops))}.from-indigo-900\/50{--tw-gradient-from:rgb(49 46 129 / 0.5) var(--tw-gradient-from-position);--tw-gradient-to:rgb(49 46 129 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-sky-500{--tw-gradient-from:#0ea5e9 var(--tw-gradient-from-position);--tw-gradient-to:rgb(14 165 233 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.to-blue-600{--tw-gradient-to:#2563eb var(--tw-gradient-to-position)}.to-purple-900\/40{--tw-gradient-to:rgb(88 28 135 / 0.4) var(--tw-gradient-to-position)}.p-1\.5{padding:0.375rem}.p-2{padding:0.5rem}.p-2\.5{padding:0.625rem}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.px-1{padding-left:0.25rem;padding-right:0.25rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.pb-1{padding-bottom:0.25rem}.pt-1{padding-top:0.25rem}.text-right{text-align:right}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-semibold{font-weight:600}.leading-relaxed{line-height:1.625}.leading-tight{line-height:1.25}.tracking-wide{letter-spacing:0.025em}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77 / var(--tw-text-opacity, 1))}.text-amber-400{--tw-text-opacity:1;color:rgb(251 191 36 / var(--tw-text-opacity, 1))}.text-emerald-300{--tw-text-opacity:1;color:rgb(110 231 183 / var(--tw-text-opacity, 1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.text-indigo-200{--tw-text-opacity:1;color:rgb(199 210 254 / var(--tw-text-opacity, 1))}.text-indigo-200\/80{color:rgb(199 210 254 / 0.8)}.text-indigo-300{--tw-text-opacity:1;color:rgb(165 180 252 / var(--tw-text-opacity, 1))}.text-sky-300{--tw-text-opacity:1;color:rgb(125 211 252 / var(--tw-text-opacity, 1))}.text-sky-400{--tw-text-opacity:1;color:rgb(56 189 248 / var(--tw-text-opacity, 1))}.text-slate-200{--tw-text-opacity:1;color:rgb(226 232 240 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-slate-100{--tw-text-opacity:1;color:rgb(241 245 249 / var(--tw-text-opacity, 1))}.text-rose-300{--tw-text-opacity:1;color:rgb(253 164 175 / var(--tw-text-opacity, 1))}.text-rose-400{--tw-text-opacity:1;color:rgb(251 113 133 / var(--tw-text-opacity, 1))}.opacity-0{opacity:0}.opacity-60{opacity:0.6}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sky-500\/30{--tw-shadow-color:rgb(14 165 233 / 0.3);--tw-shadow:var(--tw-shadow-colored)}.shadow-sky-600\/30{--tw-shadow-color:rgb(2 132 199 / 0.3);--tw-shadow:var(--tw-shadow-colored)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-colors{transition-property:color, background-color, border-color, fill, stroke, -webkit-text-decoration-color;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, -webkit-text-decoration-color;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-transform{transition-property:transform;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-300{transition-duration:300ms}.ease-out{transition-timing-function:cubic-bezier(0, 0, 0.2, 1)}.hover\:border-amber-400\/60:hover{border-color:rgb(251 191 36 / 0.6)}.hover\:border-emerald-400\/60:hover{border-color:rgb(52 211 153 / 0.6)}.hover\:border-indigo-400:hover{--tw-border-opacity:1;border-color:rgb(129 140 248 / var(--tw-border-opacity, 1))}.hover\:border-rose-500\/40:hover{border-color:rgb(244 63 94 / 0.4)}.hover\:border-sky-400\/50:hover{border-color:rgb(56 189 248 / 0.5)}.hover\:border-sky-400\/60:hover{border-color:rgb(56 189 248 / 0.6)}.hover\:bg-amber-900\/30:hover{background-color:rgb(120 53 15 / 0.3)}.hover\:bg-emerald-600\/40:hover{background-color:rgb(5 150 105 / 0.4)}.hover\:bg-emerald-900\/30:hover{background-color:rgb(6 78 59 / 0.3)}.hover\:bg-rose-950\/60:hover{background-color:rgb(76 5 25 / 0.6)}.hover\:bg-sky-600\/30:hover{background-color:rgb(2 132 199 / 0.3)}.hover\:bg-sky-600\/40:hover{background-color:rgb(2 132 199 / 0.4)}.hover\:bg-sky-900\/40:hover{background-color:rgb(12 74 110 / 0.4)}.hover\:bg-slate-700:hover{--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-800\/70:hover{background-color:rgb(30 41 59 / 0.7)}.hover\:bg-slate-800:hover{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.hover\:bg-rose-600\/40:hover{background-color:rgb(225 29 72 / 0.4)}.hover\:from-indigo-800\/60:hover{--tw-gradient-from:rgb(55 48 163 / 0.6) var(--tw-gradient-from-position);--tw-gradient-to:rgb(55 48 163 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.hover\:to-purple-800\/50:hover{--tw-gradient-to:rgb(107 33 168 / 0.5) var(--tw-gradient-to-position)}.hover\:text-rose-300:hover{--tw-text-opacity:1;color:rgb(253 164 175 / var(--tw-text-opacity, 1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.hover\:underline:hover{-webkit-text-decoration-line:underline;text-decoration-line:underline}.group:hover .group-hover\:rotate-12{--tw-rotate:12deg;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.group:hover .group-hover\:scale-110{--tw-scale-x:1.1;--tw-scale-y:1.1;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.group:hover .group-hover\:scale-105{--tw-scale-x:1.05;--tw-scale-y:1.05;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.group:hover .group-hover\:text-sky-400{--tw-text-opacity:1;color:rgb(56 189 248 / var(--tw-text-opacity, 1))}@media (min-width: 640px){.sm\:flex{display:flex}.sm\:w-96{width:24rem}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}.sm\:text-xs{font-size:0.75rem;line-height:1rem}}@media (min-width: 1024px){.lg\:right-\[25\.5rem\]{right:25.5rem}.lg\:flex{display:flex}}</style></head>
+<body>
+
+    <!-- Fullscreen 3D Canvas -->
+    <div id="canvas-container"><canvas width="1366" height="641" style="display: block; width: 1366px; height: 641px;"></canvas></div>
+
+    <!-- Container for 3D Projected HTML Labels -->
+    <div id="labels-layer" class="fixed inset-0 pointer-events-none z-10 overflow-hidden" style="display: none;"><div class="pin-label" id="pin-arduino" style="left: 588.846px; top: 383.427px; opacity: 1; pointer-events: auto;">
+                    <div class="pin-badge px-2.5 py-1 rounded-lg bg-slate-900/90 border border-slate-600/80 text-slate-100 text-[11px] font-bold shadow-lg whitespace-nowrap flex items-center gap-1.5 backdrop-blur-md">
+                        <i class="fa-solid fa-microchip" style="color: #0ea5e9"></i>
+                        <span>الأردوينو (Arduino Uno)</span>
+                    </div>
+                    <div class="pin-stem"></div>
+                    <div class="pin-dot"></div>
+                </div><div class="pin-label" id="pin-loadcell" style="left: 557.011px; top: 269.05px; opacity: 1; pointer-events: auto;">
+                    <div class="pin-badge px-2.5 py-1 rounded-lg bg-slate-900/90 border border-slate-600/80 text-slate-100 text-[11px] font-bold shadow-lg whitespace-nowrap flex items-center gap-1.5 backdrop-blur-md">
+                        <i class="fa-solid fa-weight-scale" style="color: #f59e0b"></i>
+                        <span>طاولة الوزن (Load Cell + HX711)</span>
+                    </div>
+                    <div class="pin-stem"></div>
+                    <div class="pin-dot"></div>
+                </div><div class="pin-label active-pin" id="pin-conveyor" style="left: 812.469px; top: 334.67px; opacity: 1; pointer-events: auto;">
+                    <div class="pin-badge px-2.5 py-1 rounded-lg bg-slate-900/90 border border-slate-600/80 text-slate-100 text-[11px] font-bold shadow-lg whitespace-nowrap flex items-center gap-1.5 backdrop-blur-md">
+                        <i class="fa-solid fa-conveyor-belt" style="color: #64748b"></i>
+                        <span>الحزام الناقل (Conveyor Belt)</span>
+                    </div>
+                    <div class="pin-stem"></div>
+                    <div class="pin-dot"></div>
+                </div><div class="pin-label" id="pin-sensor" style="left: 616.566px; top: 218.976px; opacity: 1; pointer-events: auto;">
+                    <div class="pin-badge px-2.5 py-1 rounded-lg bg-slate-900/90 border border-slate-600/80 text-slate-100 text-[11px] font-bold shadow-lg whitespace-nowrap flex items-center gap-1.5 backdrop-blur-md">
+                        <i class="fa-solid fa-eye" style="color: #ef4444"></i>
+                        <span>مستشعر المرور (IR / Optical Sensor)</span>
+                    </div>
+                    <div class="pin-stem"></div>
+                    <div class="pin-dot"></div>
+                </div><div class="pin-label" id="pin-lcd" style="left: 718.301px; top: 358.532px; opacity: 1; pointer-events: auto;">
+                    <div class="pin-badge px-2.5 py-1 rounded-lg bg-slate-900/90 border border-slate-600/80 text-slate-100 text-[11px] font-bold shadow-lg whitespace-nowrap flex items-center gap-1.5 backdrop-blur-md">
+                        <i class="fa-solid fa-tv" style="color: #10b981"></i>
+                        <span>شاشة العرض (LCD 16x2 I2C)</span>
+                    </div>
+                    <div class="pin-stem"></div>
+                    <div class="pin-dot"></div>
+                </div><div class="pin-label" id="pin-motor" style="left: 955.443px; top: 332.514px; opacity: 1; pointer-events: auto;">
+                    <div class="pin-badge px-2.5 py-1 rounded-lg bg-slate-900/90 border border-slate-600/80 text-slate-100 text-[11px] font-bold shadow-lg whitespace-nowrap flex items-center gap-1.5 backdrop-blur-md">
+                        <i class="fa-solid fa-gear" style="color: #eab308"></i>
+                        <span>محرك الحزام (DC Gear Motor)</span>
+                    </div>
+                    <div class="pin-stem"></div>
+                    <div class="pin-dot"></div>
+                </div><div class="pin-label" id="pin-driver" style="left: 867.522px; top: 459.97px; opacity: 1; pointer-events: auto;">
+                    <div class="pin-badge px-2.5 py-1 rounded-lg bg-slate-900/90 border border-slate-600/80 text-slate-100 text-[11px] font-bold shadow-lg whitespace-nowrap flex items-center gap-1.5 backdrop-blur-md">
+                        <i class="fa-solid fa-sliders" style="color: #f43f5e"></i>
+                        <span>مشغل المحرك (L298N Motor Driver)</span>
+                    </div>
+                    <div class="pin-stem"></div>
+                    <div class="pin-dot"></div>
+                </div><div class="pin-label" id="pin-power" style="left: 457.533px; top: 342.303px; opacity: 1; pointer-events: auto;">
+                    <div class="pin-badge px-2.5 py-1 rounded-lg bg-slate-900/90 border border-slate-600/80 text-slate-100 text-[11px] font-bold shadow-lg whitespace-nowrap flex items-center gap-1.5 backdrop-blur-md">
+                        <i class="fa-solid fa-battery-full" style="color: #22c55e"></i>
+                        <span>نظام الطاقة المزدوج (Power Bank + 12V)</span>
+                    </div>
+                    <div class="pin-stem"></div>
+                    <div class="pin-dot"></div>
+                </div></div>
+
+    <!-- Top Presentation Header Bar -->
+    <header class="fixed top-3 left-3 right-3 z-30 flex flex-wrap items-center justify-between gap-3 pointer-events-none">
+        <!-- Project Title & Status -->
+        <div class="glass-panel rounded-2xl px-4 py-2.5 shadow-2xl flex items-center gap-3.5 pointer-events-auto">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-blue-600 flex items-center justify-center shadow-lg shadow-sky-500/30 shrink-0">
+                <i class="fa-solid fa-microchip text-white text-lg"></i>
+            </div>
+            <div>
+                <h1 class="text-sm sm:text-base font-extrabold text-white tracking-wide leading-tight">
+                    نظام فرز وحساب أوزان النفايات الذكي
+                </h1>
+                <p class="text-[11px] sm:text-xs text-sky-400 font-semibold flex items-center gap-1.5">
+                    <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    عرض هندسي تفاعلي ثلاثي الأبعاد (Arduino + Load Cell + Conveyor)
+                </p>
+            </div>
+        </div>
+
+        <!-- Live Telemetry HUD Badges -->
+        <div class="glass-panel rounded-2xl px-3 py-2 shadow-2xl hidden lg:flex items-center gap-4 pointer-events-auto">
+            <div class="flex items-center gap-2.5 px-2">
+                <div class="w-8 h-8 rounded-lg bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
+                    <i class="fa-solid fa-weight-scale text-sm"></i>
+                </div>
+                <div>
+                    <div class="text-[10px] text-slate-400 font-semibold">الوزن الحالي على المنصة</div>
+                    <div class="text-sm font-bold text-amber-300 mono-font" id="hud-current-weight">0.0 g</div>
+                </div>
+            </div>
+            <div class="h-7 w-px bg-slate-700/70"></div>
+            <div class="flex items-center gap-2.5 px-2">
+                <div class="w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                    <i class="fa-solid fa-scale-balanced text-sm"></i>
+                </div>
+                <div>
+                    <div class="text-[10px] text-slate-400 font-semibold">إجمالي الأوزان المحسوبة</div>
+                    <div class="text-sm font-bold text-emerald-300 mono-font" id="hud-total-weight">235.0 g</div>
+                </div>
+            </div>
+            <div class="h-7 w-px bg-slate-700/70"></div>
+            <div class="flex items-center gap-2.5 px-2">
+                <div class="w-8 h-8 rounded-lg bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-400">
+                    <i class="fa-solid fa-cubes-stacked text-sm"></i>
+                </div>
+                <div>
+                    <div class="text-[10px] text-slate-400 font-semibold">عدد القطع المارة</div>
+                    <div class="text-sm font-bold text-sky-300 mono-font" id="hud-item-count">7</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Presentation Quick Controls Toolbar -->
+        <div class="glass-panel rounded-2xl p-1.5 shadow-2xl flex items-center gap-1.5 pointer-events-auto">
+            <button id="btn-explode" onclick="toggleExplode()" class="px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all bg-slate-800/90 hover:bg-sky-600/30 text-slate-200 border border-slate-700/70 hover:border-sky-400/50" title="تفكيك أو تجميع أجزاء المشروع">
+                <i class="fa-solid fa-up-right-and-down-left-from-center text-sky-400"></i>
+                <span id="txt-explode">تفكيك المشروع</span>
+            </button>
+
+            <button id="btn-labels" onclick="toggleLabels()" class="px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all bg-sky-600/25 text-sky-300 border border-sky-500/40 hover:bg-sky-600/40 opacity-60" title="إظهار أو إخفاء التسميات">
+                <i class="fa-solid fa-tags text-sky-400"></i>
+                <span id="txt-labels">إظهار التسميات</span>
+            </button>
+
+            <button id="btn-belt" onclick="toggleBelt()" class="px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all bg-emerald-600/25 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-600/40" title="تشغيل أو إيقاف الحزام الناقل">
+                <i id="icon-belt" class="fa-solid fa-play text-emerald-400"></i>
+                <span id="txt-belt">الحزام: يعمل</span>
+            </button>
+
+            <button onclick="resetCamera()" class="p-2 rounded-xl text-xs font-bold flex items-center justify-center transition-all bg-slate-800/90 hover:bg-slate-700 text-slate-300 border border-slate-700/70" title="إعادة ضبط زاوية الكاميرا">
+                <i class="fa-solid fa-video text-slate-300"></i>
+            </button>
+
+            <button id="btn-toggle-sidebar" onclick="toggleSidebar()" class="p-2 rounded-xl text-xs font-bold flex items-center justify-center transition-all bg-slate-800/90 hover:bg-slate-700 text-slate-300 border border-slate-700/70" title="إخفاء/إظهار القائمة الجانبية للعرض الكامل">
+                <i id="icon-sidebar" class="fa-solid fa-sidebar text-sky-400 fa-table-columns"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Collapsible Side Control & Explanation Drawer (Right Side in RTL) -->
+    <aside id="side-drawer" class="fixed top-20 bottom-3 right-3 w-80 sm:w-96 z-30 glass-panel rounded-2xl shadow-2xl flex flex-col overflow-hidden transition-transform duration-300 ease-out">
+        <!-- Navigation Tabs -->
+        <div class="grid grid-cols-2 p-1.5 bg-slate-900/80 border-b border-slate-800 gap-1.5 shrink-0">
+            <button id="tab-sim" onclick="switchTab('sim')" class="py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all bg-sky-600 text-white shadow-md shadow-sky-600/30">
+                <i class="fa-solid fa-vial"></i>
+                <span>اختبار المحاكاة (Test)</span>
+            </button>
+            <button id="tab-parts" onclick="switchTab('parts')" class="py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all text-slate-400 hover:text-white hover:bg-slate-800/70">
+                <i class="fa-solid fa-list-check"></i>
+                <span>الأدوات والشرح (8)</span>
+            </button>
+        </div>
+
+        <!-- TAB 1: Waste Simulation & Conveyor Control -->
+        <div id="panel-sim" class="flex-1 overflow-y-auto p-4 space-y-4">
+            <!-- Quick Intro Box -->
+            <div class="bg-sky-950/40 border border-sky-500/25 rounded-xl p-3 text-xs text-slate-300 leading-relaxed">
+                <div class="font-bold text-sky-300 mb-1 flex items-center gap-1.5">
+                    <i class="fa-solid fa-circle-info"></i>
+                    <span>محاكاة تمرير النفايات وحساب الوزن:</span>
+                </div>
+                اختر نوع النفاية أدناه لإسقاطها على <strong>طاولة خلية الوزن (Load Cell)</strong>؛ سيقوم النظام بوزنها وعرض النتيجة على شاشة الـ LCD ثم نقلها عبر الحزام الناقل إلى سلة التجميع.
+            </div>
+
+            <!-- Spawn Waste Item Buttons -->
+            <div>
+                <h3 class="text-xs font-bold text-slate-300 mb-2.5 flex items-center justify-between">
+                    <span>إسقاط قطعة نفايات وهمية للاختبار:</span>
+                    <span class="text-[10px] text-slate-400">اضغط للإرسال</span>
+                </h3>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button onclick="spawnWaste('plastic')" class="group p-3 rounded-xl bg-slate-800/80 hover:bg-sky-900/40 border border-slate-700/80 hover:border-sky-400/60 transition-all text-right flex flex-col gap-1.5">
+                        <div class="flex items-center justify-between w-full">
+                            <span class="w-8 h-8 rounded-lg bg-sky-500/20 text-sky-400 flex items-center justify-center group-hover:scale-110 transition-transform">
+                                <i class="fa-solid fa-bottle-water"></i>
+                            </span>
+                            <span class="text-xs font-bold mono-font text-sky-300 bg-sky-950/80 px-2 py-0.5 rounded-md border border-sky-500/30">25g</span>
+                        </div>
+                        <div class="text-xs font-bold text-white mt-1">علبة بلاستيك</div>
+                        <div class="text-[10px] text-slate-400">خفيفة الوزن • بلاستيك PET</div>
+                    </button>
+
+                    <button onclick="spawnWaste('metal')" class="group p-3 rounded-xl bg-slate-800/80 hover:bg-amber-900/30 border border-slate-700/80 hover:border-amber-400/60 transition-all text-right flex flex-col gap-1.5">
+                        <div class="flex items-center justify-between w-full">
+                            <span class="w-8 h-8 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center group-hover:scale-110 transition-transform">
+                                <i class="fa-solid fa-can-food"></i>
+                            </span>
+                            <span class="text-xs font-bold mono-font text-amber-300 bg-amber-950/80 px-2 py-0.5 rounded-md border border-amber-500/30">45g</span>
+                        </div>
+                        <div class="text-xs font-bold text-white mt-1">علبة معدنية</div>
+                        <div class="text-[10px] text-slate-400">متوسطة • ألمنيوم / صفيح</div>
+                    </button>
+
+                    <button onclick="spawnWaste('glass')" class="group p-3 rounded-xl bg-slate-800/80 hover:bg-emerald-900/30 border border-slate-700/80 hover:border-emerald-400/60 transition-all text-right flex flex-col gap-1.5">
+                        <div class="flex items-center justify-between w-full">
+                            <span class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center group-hover:scale-110 transition-transform">
+                                <i class="fa-solid fa-wine-bottle"></i>
+                            </span>
+                            <span class="text-xs font-bold mono-font text-emerald-300 bg-emerald-950/80 px-2 py-0.5 rounded-md border border-emerald-500/30">120g</span>
+                        </div>
+                        <div class="text-xs font-bold text-white mt-1">قنينة زجاجية</div>
+                        <div class="text-[10px] text-slate-400">ثقيلة الوزن • زجاج صلب</div>
+                    </button>
+
+                    <button onclick="spawnWaste('random')" class="group p-3 rounded-xl bg-gradient-to-br from-indigo-900/50 to-purple-900/40 hover:from-indigo-800/60 hover:to-purple-800/50 border border-indigo-500/40 hover:border-indigo-400 transition-all text-right flex flex-col gap-1.5">
+                        <div class="flex items-center justify-between w-full">
+                            <span class="w-8 h-8 rounded-lg bg-indigo-500/30 text-indigo-300 flex items-center justify-center group-hover:rotate-12 transition-transform">
+                                <i class="fa-solid fa-shuffle"></i>
+                            </span>
+                            <span class="text-[11px] font-bold mono-font text-indigo-200 bg-indigo-950/80 px-2 py-0.5 rounded-md border border-indigo-400/30">15-180g</span>
+                        </div>
+                        <div class="text-xs font-bold text-white mt-1">وزن عشوائي</div>
+                        <div class="text-[10px] text-indigo-200/80">توليد وزن وحجم تلقائي</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Belt Speed & System Controls -->
+            <div class="bg-slate-900/70 border border-slate-800 rounded-xl p-3.5 space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-slate-200 flex items-center gap-1.5">
+                        <i class="fa-solid fa-gauge-high text-sky-400"></i>
+                        <span>سرعة الحزام الناقل (PWM)</span>
+                    </span>
+                    <span id="speed-value" class="text-xs font-bold mono-font text-sky-400">100%</span>
+                </div>
+                <input id="speed-slider" type="range" min="30" max="180" value="100" oninput="updateBeltSpeed(this.value)" class="w-full">
+                
+                <div class="pt-1 flex items-center gap-2">
+                    <button onclick="resetCounters()" class="flex-1 py-2 px-3 rounded-xl bg-slate-800 hover:bg-rose-950/60 text-slate-300 hover:text-rose-300 border border-slate-700 hover:border-rose-500/40 text-xs font-bold transition-all flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-rotate-left"></i>
+                        <span>تصفير العداد والأوزان</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Live Activity Log -->
+            <div class="bg-slate-900/70 border border-slate-800 rounded-xl p-3">
+                <div class="text-xs font-bold text-slate-300 mb-2 flex items-center justify-between">
+                    <span class="flex items-center gap-1.5">
+                        <i class="fa-solid fa-terminal text-emerald-400"></i>
+                        <span>سجل القراءات المباشر (Serial Monitor)</span>
+                    </span>
+                    <span class="text-[10px] text-slate-500 mono-font">9600 baud</span>
+                </div>
+                <div id="serial-log" class="h-32 overflow-y-auto space-y-1.5 text-[11px] mono-font bg-slate-950/90 rounded-lg p-2.5 border border-slate-800/80 text-slate-300">
+                    <div class="text-emerald-400">[SYSTEM] Arduino &amp; HX711 Ready...</div>
+                    <div class="text-sky-400">[CALIB] Load cell zeroed (Tare OK).</div>
+                <div class="text-rose-400">[MOTOR] إيقاف الحزام الناقل (OFF)</div><div class="text-emerald-400">[MOTOR] تشغيل الحزام الناقل (ON)</div><div class="text-slate-300">[INPUT] قطعة جديدة (علبة معدنية) وضعت على طاولة الوزن...</div><div class="text-amber-300">[HX711] قراءة الوزن مستقرة: 45.0g</div><div class="text-emerald-400">[IR-SENSOR] عبور قطعة #1 | الإجمالي: 45.0g</div><div class="text-slate-300">[INPUT] قطعة جديدة (علبة معدنية) وضعت على طاولة الوزن...</div><div class="text-amber-300">[HX711] قراءة الوزن مستقرة: 45.0g</div><div class="text-emerald-400">[IR-SENSOR] عبور قطعة #2 | الإجمالي: 90.0g</div><div class="text-slate-300">[INPUT] قطعة جديدة (علبة بلاستيك) وضعت على طاولة الوزن...</div><div class="text-amber-300">[HX711] قراءة الوزن مستقرة: 25.0g</div><div class="text-emerald-400">[IR-SENSOR] عبور قطعة #3 | الإجمالي: 115.0g</div><div class="text-slate-300">[INPUT] قطعة جديدة (علبة بلاستيك) وضعت على طاولة الوزن...</div><div class="text-amber-300">[HX711] قراءة الوزن مستقرة: 25.0g</div><div class="text-emerald-400">[IR-SENSOR] عبور قطعة #4 | الإجمالي: 140.0g</div><div class="text-slate-300">[INPUT] قطعة جديدة (علبة معدنية) وضعت على طاولة الوزن...</div><div class="text-amber-300">[HX711] قراءة الوزن مستقرة: 45.0g</div><div class="text-emerald-400">[IR-SENSOR] عبور قطعة #5 | الإجمالي: 185.0g</div><div class="text-rose-400">[MOTOR] إيقاف الحزام الناقل (OFF)</div><div class="text-emerald-400">[MOTOR] تشغيل الحزام الناقل (ON)</div><div class="text-rose-400">[MOTOR] إيقاف الحزام الناقل (OFF)</div><div class="text-emerald-400">[MOTOR] تشغيل الحزام الناقل (ON)</div><div class="text-slate-300">[INPUT] قطعة جديدة (علبة بلاستيك) وضعت على طاولة الوزن...</div><div class="text-amber-300">[HX711] قراءة الوزن مستقرة: 25.0g</div><div class="text-slate-300">[INPUT] قطعة جديدة (علبة بلاستيك) وضعت على طاولة الوزن...</div><div class="text-amber-300">[HX711] قراءة الوزن مستقرة: 25.0g</div><div class="text-emerald-400">[IR-SENSOR] عبور قطعة #6 | الإجمالي: 210.0g</div><div class="text-emerald-400">[IR-SENSOR] عبور قطعة #7 | الإجمالي: 235.0g</div></div>
+            </div>
+        </div>
+
+        <!-- TAB 2: Hardware Components & Detailed Explanations -->
+        <div id="panel-parts" class="flex-1 overflow-y-auto p-3 space-y-2 hidden">
+            <div class="px-1 pb-1 text-[11px] text-slate-400 flex items-center justify-between">
+                <span>اضغط على أي قطعة للتركيز عليها وشرحها:</span>
+                <button onclick="resetCamera()" class="text-sky-400 hover:underline font-semibold">عرض الكل</button>
+            </div>
+            <div id="parts-list" class="space-y-2"><button data-id="arduino" class="part-list-item w-full text-right p-3 rounded-xl bg-slate-800/70 hover:bg-slate-800 border border-slate-700/80 transition-all flex items-start gap-3 group">
+                    <div class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 mt-0.5 bg-slate-900 border border-slate-700 group-hover:scale-105 transition-transform" style="color: #0ea5e9">
+                        <i class="fa-solid fa-microchip"></i>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-bold text-white truncate">الأردوينو (Arduino Uno)</span>
+                            <i class="fa-solid fa-crosshairs text-[11px] text-slate-500 group-hover:text-sky-400 transition-colors"></i>
+                        </div>
+                        <p class="text-[11px] text-slate-400 mt-0.5 line-clamp-1">العقل المدبر ووحدة المعالجة الرئيسية</p>
+                    </div>
+                </button><button data-id="loadcell" class="part-list-item w-full text-right p-3 rounded-xl bg-slate-800/70 hover:bg-slate-800 border border-slate-700/80 transition-all flex items-start gap-3 group">
+                    <div class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 mt-0.5 bg-slate-900 border border-slate-700 group-hover:scale-105 transition-transform" style="color: #f59e0b">
+                        <i class="fa-solid fa-weight-scale"></i>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-bold text-white truncate">طاولة الوزن (Load Cell + HX711)</span>
+                            <i class="fa-solid fa-crosshairs text-[11px] text-slate-500 group-hover:text-sky-400 transition-colors"></i>
+                        </div>
+                        <p class="text-[11px] text-slate-400 mt-0.5 line-clamp-1">منصة قياس وزن النفايات بدقة عالية</p>
+                    </div>
+                </button><button data-id="conveyor" class="part-list-item w-full text-right p-3 rounded-xl bg-slate-800/70 hover:bg-slate-800 border border-slate-700/80 transition-all flex items-start gap-3 group border-sky-400 bg-sky-950/50">
+                    <div class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 mt-0.5 bg-slate-900 border border-slate-700 group-hover:scale-105 transition-transform" style="color: #64748b">
+                        <i class="fa-solid fa-conveyor-belt"></i>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-bold text-white truncate">الحزام الناقل (Conveyor Belt)</span>
+                            <i class="fa-solid fa-crosshairs text-[11px] text-slate-500 group-hover:text-sky-400 transition-colors"></i>
+                        </div>
+                        <p class="text-[11px] text-slate-400 mt-0.5 line-clamp-1">نقل النفايات بعد حساب وزنها إلى سلة الفرز</p>
+                    </div>
+                </button><button data-id="sensor" class="part-list-item w-full text-right p-3 rounded-xl bg-slate-800/70 hover:bg-slate-800 border border-slate-700/80 transition-all flex items-start gap-3 group">
+                    <div class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 mt-0.5 bg-slate-900 border border-slate-700 group-hover:scale-105 transition-transform" style="color: #ef4444">
+                        <i class="fa-solid fa-eye"></i>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-bold text-white truncate">مستشعر المرور (IR / Optical Sensor)</span>
+                            <i class="fa-solid fa-crosshairs text-[11px] text-slate-500 group-hover:text-sky-400 transition-colors"></i>
+                        </div>
+                        <p class="text-[11px] text-slate-400 mt-0.5 line-clamp-1">اكتشاف وجود القطعة وعدّ النفايات المارة</p>
+                    </div>
+                </button><button data-id="lcd" class="part-list-item w-full text-right p-3 rounded-xl bg-slate-800/70 hover:bg-slate-800 border border-slate-700/80 transition-all flex items-start gap-3 group">
+                    <div class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 mt-0.5 bg-slate-900 border border-slate-700 group-hover:scale-105 transition-transform" style="color: #10b981">
+                        <i class="fa-solid fa-tv"></i>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-bold text-white truncate">شاشة العرض (LCD 16x2 I2C)</span>
+                            <i class="fa-solid fa-crosshairs text-[11px] text-slate-500 group-hover:text-sky-400 transition-colors"></i>
+                        </div>
+                        <p class="text-[11px] text-slate-400 mt-0.5 line-clamp-1">عرض الوزن الحالي والإجمالي وعدد القطع مباشرة</p>
+                    </div>
+                </button><button data-id="motor" class="part-list-item w-full text-right p-3 rounded-xl bg-slate-800/70 hover:bg-slate-800 border border-slate-700/80 transition-all flex items-start gap-3 group">
+                    <div class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 mt-0.5 bg-slate-900 border border-slate-700 group-hover:scale-105 transition-transform" style="color: #eab308">
+                        <i class="fa-solid fa-gear"></i>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-bold text-white truncate">محرك الحزام (DC Gear Motor)</span>
+                            <i class="fa-solid fa-crosshairs text-[11px] text-slate-500 group-hover:text-sky-400 transition-colors"></i>
+                        </div>
+                        <p class="text-[11px] text-slate-400 mt-0.5 line-clamp-1">توليد العزم اللازم لتدوير بكرة الحزام الناقل</p>
+                    </div>
+                </button><button data-id="driver" class="part-list-item w-full text-right p-3 rounded-xl bg-slate-800/70 hover:bg-slate-800 border border-slate-700/80 transition-all flex items-start gap-3 group">
+                    <div class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 mt-0.5 bg-slate-900 border border-slate-700 group-hover:scale-105 transition-transform" style="color: #f43f5e">
+                        <i class="fa-solid fa-sliders"></i>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-bold text-white truncate">مشغل المحرك (L298N Motor Driver)</span>
+                            <i class="fa-solid fa-crosshairs text-[11px] text-slate-500 group-hover:text-sky-400 transition-colors"></i>
+                        </div>
+                        <p class="text-[11px] text-slate-400 mt-0.5 line-clamp-1">التحكم في سرعة المحرك وعزل تياره العالي</p>
+                    </div>
+                </button><button data-id="power" class="part-list-item w-full text-right p-3 rounded-xl bg-slate-800/70 hover:bg-slate-800 border border-slate-700/80 transition-all flex items-start gap-3 group">
+                    <div class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 mt-0.5 bg-slate-900 border border-slate-700 group-hover:scale-105 transition-transform" style="color: #22c55e">
+                        <i class="fa-solid fa-battery-full"></i>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-bold text-white truncate">نظام الطاقة المزدوج (Power Bank + 12V)</span>
+                            <i class="fa-solid fa-crosshairs text-[11px] text-slate-500 group-hover:text-sky-400 transition-colors"></i>
+                        </div>
+                        <p class="text-[11px] text-slate-400 mt-0.5 line-clamp-1">تغذية مستقرة ومعزولة للأردوينو والحساسات</p>
+                    </div>
+                </button></div>
+        </div>
+    </aside>
+
+    <!-- Bottom Selected Component Presentation Card (Appears when a 3D part is clicked) -->
+    <div id="inspector-card" class="fixed bottom-4 left-4 right-4 lg:right-[25.5rem] z-30 glass-panel rounded-2xl p-4 shadow-2xl border-sky-500/40 transition-all duration-300 transform">
+        <div class="flex items-start justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div id="insp-icon-box" class="w-11 h-11 rounded-xl bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-sky-300 text-lg shrink-0">
+                    <i id="insp-icon" class="fa-solid fa-conveyor-belt" style="color: rgb(100, 116, 139);"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h2 id="insp-title" class="text-base font-extrabold text-white">الحزام الناقل (Conveyor Belt)</h2>
+                        <span id="insp-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/30 mono-font">Aluminum Frame &amp; Belt</span>
+                    </div>
+                    <p id="insp-subtitle" class="text-xs text-slate-400 font-semibold mt-0.5">نقل النفايات بعد حساب وزنها إلى سلة الفرز</p>
+                </div>
+            </div>
+            <button onclick="closeInspector()" class="w-8 h-8 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition-colors shrink-0" title="إغلاق البطاقة">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <p id="insp-desc" class="text-xs sm:text-sm text-slate-200 leading-relaxed mt-3 bg-slate-900/60 p-3 rounded-xl border border-slate-800">هيكل الحزام الناقل المصنوع من مقاطع الألمنيوم القياسية مع بكرتين أسطوانيتين في الأطراف وسير مطاطي عالي الاحتكاك. يقوم بنقل القطع الموزونة بسلاسة من منطقة القياس إلى صندوق التجميع النهائي.</p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3 text-xs">
+            <div class="bg-slate-900/80 border border-slate-800 rounded-xl px-3 py-2 flex items-center gap-2">
+                <i class="fa-solid fa-plug text-amber-400"></i>
+                <div>
+                    <span class="text-slate-400 font-semibold">التوصيل الكهربائي: </span>
+                    <span id="insp-wiring" class="text-slate-200 font-bold">حركة ميكانيكية عبر بكرات ألمنيوم وسير مطاطي</span>
+                </div>
+            </div>
+            <div class="bg-slate-900/80 border border-slate-800 rounded-xl px-3 py-2 flex items-center gap-2">
+                <i class="fa-solid fa-bolt text-emerald-400"></i>
+                <div>
+                    <span class="text-slate-400 font-semibold">ملاحظة هندسية: </span>
+                    <span id="insp-note" class="text-slate-200 font-bold">هيكل ألمنيوم خفيف ومتين مع بكرات دوران سلسة.</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Help Hint Pill (Bottom Left) -->
+    <div id="controls-hint" class="fixed bottom-3 left-3 z-20 glass-panel rounded-full px-3.5 py-1.5 text-[11px] text-slate-300 hidden sm:flex items-center gap-3 pointer-events-none">
+        <span><i class="fa-solid fa-computer-mouse text-sky-400 ml-1"></i> سحب للتدوير</span>
+        <span class="text-slate-600">|</span>
+        <span><i class="fa-solid fa-magnifying-glass-plus text-sky-400 ml-1"></i> عجلة الماوس للتقريب</span>
+        <span class="text-slate-600">|</span>
+        <span><i class="fa-solid fa-hand-pointer text-sky-400 ml-1"></i> اضغط على أي قطعة للشرح</span>
+    </div>
+
+    <script>
+        // ============================================================================
+        // 1. HARDWARE DATA & PRESENTATION CONTENT (ARABIC)
+        // ============================================================================
+        const PARTS_DATA = [
+            {
+                id: 'arduino',
+                name: 'الأردوينو (Arduino Uno)',
+                enName: 'Arduino Uno R3',
+                role: 'العقل المدبر ووحدة المعالجة الرئيسية',
+                icon: 'fa-microchip',
+                color: '#0ea5e9',
+                wiring: 'D2, D3 (HX711) | A4, A5 (LCD) | D4 (IR) | D9, D10 (L298N)',
+                note: 'يعمل بجهد 5V مستقر ومعزول عن محرك الحزام.',
+                description: 'يمثل الأردوينو العقل الإلكتروني للمشروع؛ حيث يستقبل إشارات الوزن الرقمية من موديول HX711، ويتحقق من مرور القطعة عبر المستشعر الضوئي، ثم يعرض الوزن والعدد لحظياً على الشاشة ويتحكم بسرعة واتجاه دوران الحزام الناقل.',
+                anchorOffset: new THREE.Vector3(0, 0.55, 0),
+                explodeOffset: new THREE.Vector3(0, 1.3, 1.6),
+                camOffset: new THREE.Vector3(1.8, 2.2, 2.8)
+            },
+            {
+                id: 'loadcell',
+                name: 'طاولة الوزن (Load Cell + HX711)',
+                enName: 'Load Cell 5kg + HX711',
+                role: 'منصة قياس وزن النفايات بدقة عالية',
+                icon: 'fa-weight-scale',
+                color: '#f59e0b',
+                wiring: 'E+, E-, A+, A- إلى HX711 ثم DT/SCK إلى الأردوينو',
+                note: 'منصة مستقلة تزن القطعة بدقة قبل انتقالها للحزام.',
+                description: 'طاولة قياس مخصصة مثبت عليها حساس الوزن المعدني (Load Cell) مع مضخم الإشارة HX711 بدقة 24-bit. عند وضع النفاية على المنصة، تتحول الإزاحة الميكانيكية الطفيفة إلى إشارة رقمية دقيقة بالغرامات قبل دفعها للحزام الناقل.',
+                anchorOffset: new THREE.Vector3(0, 0.85, 0),
+                explodeOffset: new THREE.Vector3(-1.8, 0.9, 0.6),
+                camOffset: new THREE.Vector3(-2.4, 2.4, 2.6)
+            },
+            {
+                id: 'conveyor',
+                name: 'الحزام الناقل (Conveyor Belt)',
+                enName: 'Aluminum Frame & Belt',
+                role: 'نقل النفايات بعد حساب وزنها إلى سلة الفرز',
+                icon: 'fa-conveyor-belt',
+                color: '#64748b',
+                wiring: 'حركة ميكانيكية عبر بكرات ألمنيوم وسير مطاطي',
+                note: 'هيكل ألمنيوم خفيف ومتين مع بكرات دوران سلسة.',
+                description: 'هيكل الحزام الناقل المصنوع من مقاطع الألمنيوم القياسية مع بكرتين أسطوانيتين في الأطراف وسير مطاطي عالي الاحتكاك. يقوم بنقل القطع الموزونة بسلاسة من منطقة القياس إلى صندوق التجميع النهائي.',
+                anchorOffset: new THREE.Vector3(0.4, 0.75, 0),
+                explodeOffset: new THREE.Vector3(0, 0, 0),
+                camOffset: new THREE.Vector3(0.5, 3.6, 5.2)
+            },
+            {
+                id: 'sensor',
+                name: 'مستشعر المرور (IR / Optical Sensor)',
+                enName: 'IR Obstacle / Counter Sensor',
+                role: 'اكتشاف وجود القطعة وعدّ النفايات المارة',
+                icon: 'fa-eye',
+                color: '#ef4444',
+                wiring: 'VCC (5V) | GND | OUT -> Digital Pin D4',
+                note: 'مثبت على جسر علوي لضمان دقة العدّ دون تلامس.',
+                description: 'مستشعر الأشعة تحت الحمراء (IR) المثبت على بوابة المراقبة فوق نقطة الانتقال؛ يكتشف عبور كل قطعة نفايات فور تحركها على الحزام لزيادة العداد وتأكيد عملية النقل ومنع تكرار الحساب لنفس القطعة.',
+                anchorOffset: new THREE.Vector3(0, 1.45, 0),
+                explodeOffset: new THREE.Vector3(-0.3, 1.8, -0.8),
+                camOffset: new THREE.Vector3(-1.2, 2.8, 2.5)
+            },
+            {
+                id: 'lcd',
+                name: 'شاشة العرض (LCD 16x2 I2C)',
+                enName: '16x2 Character LCD Display',
+                role: 'عرض الوزن الحالي والإجمالي وعدد القطع مباشرة',
+                icon: 'fa-tv',
+                color: '#10b981',
+                wiring: 'SDA -> A4 | SCL -> A5 | VCC (5V) | GND',
+                note: 'تعمل ببروتوكول I2C لتقليل عدد الأسلاك إلى 4 فقط.',
+                description: 'شاشة عرض رقمية بإضاءة خلفية زرقاء تعرض للمستخدم وبشكل فوري وزن القطعة الحالية بالغرام، الوزن التراكمي الكلي، وعدد القطع التي تم فرزها وحسابها دون الحاجة لربط النظام بالحاسوب.',
+                anchorOffset: new THREE.Vector3(0, 1.05, 0),
+                explodeOffset: new THREE.Vector3(0.6, 1.4, 1.5),
+                camOffset: new THREE.Vector3(1.2, 2.3, 2.6)
+            },
+            {
+                id: 'motor',
+                name: 'محرك الحزام (DC Gear Motor)',
+                enName: '12V High-Torque DC Motor',
+                role: 'توليد العزم اللازم لتدوير بكرة الحزام الناقل',
+                icon: 'fa-gear',
+                color: '#eab308',
+                wiring: 'مرتبط بمخارج OUT1 و OUT2 في مشغل المحرك L298N',
+                note: 'مزود بعلبة تروس (Gearbox) لتوفير عزم قوي وسرعة منتظمة.',
+                description: 'محرك تيار مستمر مزود بعلبة تروس تخفيض لتوفير عزم دوران ثابت قادر على تحريك الحزام الناقل حتى عند وضع أوزان ثقيلة مثل القناني الزجاجية دون تباطؤ.',
+                anchorOffset: new THREE.Vector3(0, 0.65, 0),
+                explodeOffset: new THREE.Vector3(2.1, 0.5, -1.2),
+                camOffset: new THREE.Vector3(3.4, 2.2, 2.6)
+            },
+            {
+                id: 'driver',
+                name: 'مشغل المحرك (L298N Motor Driver)',
+                enName: 'Dual H-Bridge L298N',
+                role: 'التحكم في سرعة المحرك وعزل تياره العالي',
+                icon: 'fa-sliders',
+                color: '#f43f5e',
+                wiring: '12V Input من المحول | إشارات PWM من الأردوينو',
+                note: 'يحتوي على مشتت حراري لحماية الدائرة أثناء العمل المستمر.',
+                description: 'وحدة قيادة المحركات L298N؛ تعمل كوسيط آمن بين إشارات الأردوينو الضعيفة (5V) وتيار المحرك العالي (12V)، وتتيح التحكم الدقيق بسرعة الحزام الناقل عبر تقنية PWM.',
+                anchorOffset: new THREE.Vector3(0, 0.5, 0),
+                explodeOffset: new THREE.Vector3(1.8, 1.1, 1.3),
+                camOffset: new THREE.Vector3(2.8, 2.1, 2.7)
+            },
+            {
+                id: 'power',
+                name: 'نظام الطاقة المزدوج (Power Bank + 12V)',
+                enName: 'Isolated Dual Power Supply',
+                role: 'تغذية مستقرة ومعزولة للأردوينو والحساسات',
+                icon: 'fa-battery-full',
+                color: '#22c55e',
+                wiring: 'Power Bank 5V -> Arduino | محول 12V -> L298N',
+                note: 'فصل مصدر طاقة الأردوينو يمنع التشويش الكهربائي للمحرك.',
+                description: 'تم تصميم التغذية الكهربائية بمصدرين منفصلين: باور بانك (5V) مخصص لتشغيل الأردوينو وحساس الوزن والشاشة باستقرار تام، ومصدر 12V مستقل لتشغيل محرك الحزام الناقل لمنع هبوط الجهد أو التشويش على قراءات الوزن.',
+                anchorOffset: new THREE.Vector3(0, 0.6, 0),
+                explodeOffset: new THREE.Vector3(-1.8, 1.0, 1.6),
+                camOffset: new THREE.Vector3(-2.6, 2.1, 3.0)
+            }
+        ];
+
+        // ============================================================================
+        // 2. GLOBAL STATE VARIABLES
+        // ============================================================================
+        let scene, camera, renderer, controls;
+        let beltTexture, lcdCanvas, lcdContext, lcdTexture;
+        let partGroups = {};
+        let partMeshesForRaycast = [];
+        let labelElements = {};
+        let activeItems = [];
+        let rollerFront, rollerRear;
+        let sensorBeamMesh, sensorLedMesh;
+        let binGroup;
+
+        let isBeltRunning = true;
+        let beltSpeedMultiplier = 1.0;
+        let isExploded = false;
+        let explodeProgress = 0;
+        let showLabels = true;
+        let isSidebarOpen = true;
+        let selectedPartId = null;
+
+        // Telemetry stats
+        let currentWeight = 0.0;
+        let totalWeight = 0.0;
+        let itemCount = 0;
+        let lcdStatusText = 'READY - SYSTEM OK';
+
+        // Camera smooth transition state
+        let isCameraAnimating = false;
+        let targetCamPos = new THREE.Vector3(4.2, 3.6, 5.2);
+        let targetLookAt = new THREE.Vector3(0.2, 0.8, 0.1);
+        const DEFAULT_CAM_POS = new THREE.Vector3(4.2, 3.6, 5.2);
+        const DEFAULT_LOOK_AT = new THREE.Vector3(0.2, 0.8, 0.1);
+
+        // Raycaster for clicking 3D parts
+        const raycaster = new THREE.Raycaster();
+        const mouse = new THREE.Vector2();
+        let pointerDownPos = { x: 0, y: 0 };
+
+        // ============================================================================
+        // 3. INITIALIZE THREE.JS SCENE & PROCEDURAL TEXTURES
+        // ============================================================================
+        function initScene() {
+            const container = document.getElementById('canvas-container');
+
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x0b1120);
+            scene.fog = new THREE.FogExp2(0x0b1120, 0.045);
+
+            camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+            camera.position.copy(DEFAULT_CAM_POS);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1.15;
+            container.appendChild(renderer.domElement);
+
+            // OrbitControls
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.06;
+            controls.maxPolarAngle = Math.PI / 2 - 0.03;
+            controls.minDistance = 2.0;
+            controls.maxDistance = 14.0;
+            controls.target.copy(DEFAULT_LOOK_AT);
+
+            controls.addEventListener('start', () => {
+                isCameraAnimating = false;
+            });
+
+            setupLightingAndEnvironment();
+            createProceduralTextures();
+            buildHardwareModels();
+            createFloatingLabels();
+            populatePartsList();
+            updateLCDCanvas();
+
+            // Event Listeners
+            window.addEventListener('resize', onWindowResize);
+            renderer.domElement.addEventListener('pointerdown', onPointerDown);
+            renderer.domElement.addEventListener('pointerup', onPointerUp);
+        }
+
+        function setupLightingAndEnvironment() {
+            // Ambient + Hemisphere studio lighting
+            const hemiLight = new THREE.HemisphereLight(0xe0f2fe, 0x1e293b, 0.75);
+            hemiLight.position.set(0, 10, 0);
+            scene.add(hemiLight);
+
+            // Main Key Light with Shadows
+            const dirLight = new THREE.DirectionalLight(0xffffff, 1.25);
+            dirLight.position.set(5, 8, 5);
+            dirLight.castShadow = true;
+            dirLight.shadow.mapSize.width = 2048;
+            dirLight.shadow.mapSize.height = 2048;
+            dirLight.shadow.camera.near = 1;
+            dirLight.shadow.camera.far = 22;
+            const d = 6;
+            dirLight.shadow.camera.left = -d;
+            dirLight.shadow.camera.right = d;
+            dirLight.shadow.camera.top = d;
+            dirLight.shadow.camera.bottom = -d;
+            dirLight.shadow.bias = -0.0005;
+            scene.add(dirLight);
+
+            // Cool Blue Rim Light
+            const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.55);
+            rimLight.position.set(-5, 4, -4);
+            scene.add(rimLight);
+
+            // Workbench / Floor Plane
+            const floorGeo = new THREE.PlaneGeometry(40, 40);
+            const floorMat = new THREE.MeshStandardMaterial({
+                color: 0x0f172a,
+                roughness: 0.85,
+                metalness: 0.15
+            });
+            const floor = new THREE.Mesh(floorGeo, floorMat);
+            floor.rotation.x = -Math.PI / 2;
+            floor.receiveShadow = true;
+            scene.add(floor);
+
+            // Technical Grid Helper
+            const grid = new THREE.GridHelper(24, 48, 0x1e293b, 0x152036);
+            grid.position.y = 0.002;
+            scene.add(grid);
+
+            // Subtle Presentation Base Mat under the whole system
+            const matGeo = new THREE.BoxGeometry(7.2, 0.04, 3.6);
+            const matMat = new THREE.MeshStandardMaterial({
+                color: 0x1e293b,
+                roughness: 0.7,
+                metalness: 0.2
+            });
+            const workbenchMat = new THREE.Mesh(matGeo, matMat);
+            workbenchMat.position.set(0.3, 0.02, 0.2);
+            workbenchMat.receiveShadow = true;
+            scene.add(workbenchMat);
+        }
+
+        function createProceduralTextures() {
+            // 1. Conveyor Belt Tread Texture
+            const bCanvas = document.createElement('canvas');
+            bCanvas.width = 512;
+            bCanvas.height = 256;
+            const bCtx = bCanvas.getContext('2d');
+
+            bCtx.fillStyle = '#1f2937';
+            bCtx.fillRect(0, 0, 512, 256);
+
+            // Subtle rubber grain
+            for (let i = 0; i < 1800; i++) {
+                bCtx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.18)';
+                bCtx.fillRect(Math.random() * 512, Math.random() * 256, 3, 3);
+            }
+
+            // Chevron / Ribbed grip lines
+            bCtx.strokeStyle = '#374151';
+            bCtx.lineWidth = 6;
+            for (let x = 0; x < 512; x += 32) {
+                bCtx.beginPath();
+                bCtx.moveTo(x, 0);
+                bCtx.lineTo(x + 16, 128);
+                bCtx.lineTo(x, 256);
+                bCtx.stroke();
+            }
+
+            // Yellow safety edge stripes
+            bCtx.fillStyle = '#eab308';
+            bCtx.fillRect(0, 4, 512, 6);
+            bCtx.fillRect(0, 246, 512, 6);
+
+            beltTexture = new THREE.CanvasTexture(bCanvas);
+            beltTexture.wrapS = THREE.RepeatWrapping;
+            beltTexture.wrapT = THREE.RepeatWrapping;
+            beltTexture.repeat.set(4, 1);
+
+            // 2. Dynamic 16x2 LCD Screen Texture
+            lcdCanvas = document.createElement('canvas');
+            lcdCanvas.width = 512;
+            lcdCanvas.height = 256;
+            lcdContext = lcdCanvas.getContext('2d');
+            lcdTexture = new THREE.CanvasTexture(lcdCanvas);
+        }
+
+        function updateLCDCanvas() {
+            if (!lcdContext) return;
+            // Classic Blue Backlit LCD Look
+            lcdContext.fillStyle = '#034694';
+            lcdContext.fillRect(0, 0, 512, 256);
+
+            // Inner pixel grid border
+            lcdContext.strokeStyle = '#38bdf8';
+            lcdContext.lineWidth = 6;
+            lcdContext.strokeRect(10, 10, 492, 236);
+
+            // Faint character cell boxes
+            lcdContext.fillStyle = 'rgba(255, 255, 255, 0.06)';
+            for (let row = 0; row < 2; row++) {
+                for (let col = 0; col < 16; col++) {
+                    lcdContext.fillRect(24 + col * 29, 32 + row * 102, 24, 84);
+                }
+            }
+
+            // Line 1: Current Weight & Count
+            lcdContext.fillStyle = '#e0f2fe';
+            lcdContext.font = 'bold 34px "JetBrains Mono", monospace';
+            const line1 = `W:${currentWeight.toFixed(0).padStart(3, ' ')}g  CNT:${String(itemCount).padStart(2, '0')}`;
+            lcdContext.fillText(line1, 28, 86);
+
+            // Line 2: Total Weight or Status
+            lcdContext.fillStyle = '#7dd3fc';
+            lcdContext.font = 'bold 28px "JetBrains Mono", monospace';
+            const line2 = lcdStatusText.startsWith('WEIGH')
+                ? lcdStatusText
+                : `TOT:${totalWeight.toFixed(0)}g OK`;
+            lcdContext.fillText(line2, 28, 188);
+
+            lcdTexture.needsUpdate = true;
+        }
+
+        // ============================================================================
+        // 4. BUILD 3D HARDWARE MODELS
+        // ============================================================================
+        function registerPart(id, group, basePos) {
+            group.position.copy(basePos);
+            group.userData.partId = id;
+            group.userData.basePos = basePos.clone();
+            scene.add(group);
+            partGroups[id] = group;
+
+            group.traverse((child) => {
+                if (child.isMesh) {
+                    child.castShadow = true;
+                    child.receiveShadow = true;
+                    child.userData.partId = id;
+                    partMeshesForRaycast.push(child);
+                }
+            });
+        }
+
+        function buildHardwareModels() {
+            const aluminumMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.78, roughness: 0.28 });
+            const darkMetalMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.65, roughness: 0.35 });
+            const blackPlasticMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6, metalness: 0.1 });
+
+            // ------------------------------------------------------------------------
+            // A. CONVEYOR BELT ASSEMBLY (Center-Right: x from -0.7 to +2.3)
+            // ------------------------------------------------------------------------
+            const conveyorGroup = new THREE.Group();
+            const beltLength = 3.0;
+            const beltWidth = 0.95;
+            const beltHeight = 0.72;
+
+            // Side Aluminum Extrusion Rails
+            const railGeo = new THREE.BoxGeometry(beltLength, 0.14, 0.06);
+            const railFront = new THREE.Mesh(railGeo, aluminumMat);
+            railFront.position.set(0, beltHeight, beltWidth / 2 + 0.03);
+            conveyorGroup.add(railFront);
+
+            const railBack = new THREE.Mesh(railGeo, aluminumMat);
+            railBack.position.set(0, beltHeight, -beltWidth / 2 - 0.03);
+            conveyorGroup.add(railBack);
+
+            // 4 Support Legs with rubber feet
+            const legGeo = new THREE.BoxGeometry(0.08, beltHeight, 0.08);
+            const legPositions = [
+                [-beltLength / 2 + 0.2, beltHeight / 2, beltWidth / 2 + 0.03],
+                [beltLength / 2 - 0.2, beltHeight / 2, beltWidth / 2 + 0.03],
+                [-beltLength / 2 + 0.2, beltHeight / 2, -beltWidth / 2 - 0.03],
+                [beltLength / 2 - 0.2, beltHeight / 2, -beltWidth / 2 - 0.03]
+            ];
+            legPositions.forEach(pos => {
+                const leg = new THREE.Mesh(legGeo, aluminumMat);
+                leg.position.set(...pos);
+                conveyorGroup.add(leg);
+            });
+
+            // Rollers (Front & Rear cylinders)
+            const rollerGeo = new THREE.CylinderGeometry(0.09, 0.09, beltWidth + 0.04, 24);
+            rollerGeo.rotateX(Math.PI / 2);
+            rollerFront = new THREE.Mesh(rollerGeo, darkMetalMat);
+            rollerFront.position.set(-beltLength / 2 + 0.08, beltHeight, 0);
+            conveyorGroup.add(rollerFront);
+
+            rollerRear = new THREE.Mesh(rollerGeo, darkMetalMat);
+            rollerRear.position.set(beltLength / 2 - 0.08, beltHeight, 0);
+            conveyorGroup.add(rollerRear);
+
+            // Moving Belt Surface (Top + Rounded Ends)
+            const beltMat = new THREE.MeshStandardMaterial({
+                map: beltTexture,
+                roughness: 0.75,
+                metalness: 0.08
+            });
+            const beltTopGeo = new THREE.BoxGeometry(beltLength - 0.12, 0.19, beltWidth - 0.02);
+            const beltTopMesh = new THREE.Mesh(beltTopGeo, beltMat);
+            beltTopMesh.position.set(0, beltHeight, 0);
+            conveyorGroup.add(beltTopMesh);
+
+            // Small Transition Ramp from Weighing Table to Belt
+            const rampGeo = new THREE.BoxGeometry(0.24, 0.03, beltWidth - 0.06);
+            const rampMesh = new THREE.Mesh(rampGeo, aluminumMat);
+            rampMesh.position.set(-beltLength / 2 - 0.06, beltHeight + 0.08, 0);
+            rampMesh.rotation.z = -0.14;
+            conveyorGroup.add(rampMesh);
+
+            registerPart('conveyor', conveyorGroup, new THREE.Vector3(0.85, 0.04, -0.15));
+
+            // ------------------------------------------------------------------------
+            // B. WEIGHING TABLE / LOAD CELL + HX711 (Left of Belt: x = -1.25)
+            // ------------------------------------------------------------------------
+            const loadCellGroup = new THREE.Group();
+
+            // Heavy Base Plate
+            const basePlate = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.08, 0.95), darkMetalMat);
+            basePlate.position.set(0, 0.04, 0);
+            loadCellGroup.add(basePlate);
+
+            // Lower Spacer Block
+            const spacerBottom = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.28, 0.22), aluminumMat);
+            spacerBottom.position.set(-0.22, 0.22, 0);
+            loadCellGroup.add(spacerBottom);
+
+            // Aluminum Load Cell Strain-Gauge Bar (with central cutout aesthetic)
+            const lcBar = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.11, 0.16), aluminumMat);
+            lcBar.position.set(0, 0.42, 0);
+            loadCellGroup.add(lcBar);
+
+            // White Strain Gauge Silicon Patch on Load Cell
+            const strainPatch = new THREE.Mesh(
+                new THREE.BoxGeometry(0.18, 0.12, 0.17),
+                new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 })
+            );
+            strainPatch.position.set(0, 0.42, 0);
+            loadCellGroup.add(strainPatch);
+
+            // Upper Spacer & Weighing Tray Platform (aligned with conveyor height ~0.82)
+            const spacerTop = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.22, 0.2), aluminumMat);
+            spacerTop.position.set(0.18, 0.58, 0);
+            loadCellGroup.add(spacerTop);
+
+            const trayMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.35, roughness: 0.3 });
+            const trayPlatform = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.05, 0.88), trayMat);
+            trayPlatform.position.set(0, 0.72, 0);
+            loadCellGroup.add(trayPlatform);
+
+            // Tray Guide Lips (front & back so items stay centered)
+            const lipGeo = new THREE.BoxGeometry(0.86, 0.07, 0.03);
+            const lipF = new THREE.Mesh(lipGeo, aluminumMat);
+            lipF.position.set(0, 0.77, 0.42);
+            loadCellGroup.add(lipF);
+            const lipB = new THREE.Mesh(lipGeo, aluminumMat);
+            lipB.position.set(0, 0.77, -0.42);
+            loadCellGroup.add(lipB);
+
+            // HX711 Green Amplifier PCB mounted on base
+            const hxBoard = new THREE.Mesh(
+                new THREE.BoxGeometry(0.28, 0.03, 0.2),
+                new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.4 })
+            );
+            hxBoard.position.set(0.26, 0.1, 0.32);
+            loadCellGroup.add(hxBoard);
+
+            const hxChip = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.03, 0.08), blackPlasticMat);
+            hxChip.position.set(0.26, 0.125, 0.32);
+            loadCellGroup.add(hxChip);
+
+            registerPart('loadcell', loadCellGroup, new THREE.Vector3(-1.25, 0.04, -0.15));
+
+            // ------------------------------------------------------------------------
+            // C. IR / OPTICAL PASSAGE SENSOR GANTRY (At transition x = -0.58)
+            // ------------------------------------------------------------------------
+            const sensorGroup = new THREE.Group();
+
+            // Inverted U-Gantry Arch over the transition zone
+            const postGeo = new THREE.BoxGeometry(0.06, 1.32, 0.06);
+            const postFront = new THREE.Mesh(postGeo, darkMetalMat);
+            postFront.position.set(0, 0.66, 0.56);
+            sensorGroup.add(postFront);
+
+            const postBack = new THREE.Mesh(postGeo, darkMetalMat);
+            postBack.position.set(0, 0.66, -0.56);
+            sensorGroup.add(postBack);
+
+            const topBridge = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.06, 1.18), darkMetalMat);
+            topBridge.position.set(0, 1.32, 0);
+            sensorGroup.add(topBridge);
+
+            // Blue IR Sensor Module Box
+            const irModule = new THREE.Mesh(
+                new THREE.BoxGeometry(0.18, 0.12, 0.24),
+                new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.35 })
+            );
+            irModule.position.set(0, 1.24, 0);
+            sensorGroup.add(irModule);
+
+            // IR Emitter & Receiver Lenses
+            const lensGeo = new THREE.CylinderGeometry(0.03, 0.03, 0.06, 16);
+            const lens1 = new THREE.Mesh(lensGeo, new THREE.MeshStandardMaterial({ color: 0xe2e8f0, transparent: true, opacity: 0.85 }));
+            lens1.position.set(0, 1.16, -0.05);
+            sensorGroup.add(lens1);
+
+            const lens2 = new THREE.Mesh(lensGeo, blackPlasticMat);
+            lens2.position.set(0, 1.16, 0.05);
+            sensorGroup.add(lens2);
+
+            // Status LED on Sensor
+            sensorLedMesh = new THREE.Mesh(
+                new THREE.SphereGeometry(0.025, 12, 12),
+                new THREE.MeshBasicMaterial({ color: 0x22c55e })
+            );
+            sensorLedMesh.position.set(0.09, 1.25, 0.06);
+            sensorGroup.add(sensorLedMesh);
+
+            // Subtle Red Laser/IR Detection Beam
+            const beamGeo = new THREE.CylinderGeometry(0.008, 0.008, 0.42, 8);
+            const beamMat = new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.35 });
+            sensorBeamMesh = new THREE.Mesh(beamGeo, beamMat);
+            sensorBeamMesh.position.set(0, 0.96, 0);
+            sensorGroup.add(sensorBeamMesh);
+
+            registerPart('sensor', sensorGroup, new THREE.Vector3(-0.58, 0.04, -0.15));
+
+            // ------------------------------------------------------------------------
+            // D. DC GEAR MOTOR (Mounted at rear drive roller: x = +2.25, z = -0.88)
+            // ------------------------------------------------------------------------
+            const motorGroup = new THREE.Group();
+
+            // Mounting Bracket
+            const bracket = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.34, 0.08), darkMetalMat);
+            bracket.position.set(0, 0.62, 0.16);
+            motorGroup.add(bracket);
+
+            // Gearbox Cylinder
+            const gearBox = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.22, 24), aluminumMat);
+            gearBox.rotation.x = Math.PI / 2;
+            gearBox.position.set(0, 0.72, 0);
+            motorGroup.add(gearBox);
+
+            // Main DC Motor Body
+            const motorBody = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.15, 0.15, 0.42, 24),
+                new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.7, roughness: 0.3 })
+            );
+            motorBody.rotation.x = Math.PI / 2;
+            motorBody.position.set(0, 0.72, -0.32);
+            motorGroup.add(motorBody);
+
+            // Drive Shaft Coupling to Conveyor Roller
+            const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.25, 16), aluminumMat);
+            shaft.rotation.x = Math.PI / 2;
+            shaft.position.set(0, 0.72, 0.22);
+            motorGroup.add(shaft);
+
+            // Motor Support Pedestal
+            const motorStand = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.56, 0.45), darkMetalMat);
+            motorStand.position.set(0, 0.28, -0.2);
+            motorGroup.add(motorStand);
+
+            registerPart('motor', motorGroup, new THREE.Vector3(2.26, 0.04, -0.92));
+
+            // ------------------------------------------------------------------------
+            // E. ARDUINO UNO R3 MICROCONTROLLER (Front-Center Workbench: x = -0.1, z = 1.05)
+            // ------------------------------------------------------------------------
+            const arduinoGroup = new THREE.Group();
+
+            // Acrylic Mounting Base
+            const ardMount = new THREE.Mesh(
+                new THREE.BoxGeometry(0.95, 0.04, 0.68),
+                new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.5 })
+            );
+            ardMount.position.set(0, 0.02, 0);
+            arduinoGroup.add(ardMount);
+
+            // Classic Arduino Teal-Blue PCB
+            const ardPcb = new THREE.Mesh(
+                new THREE.BoxGeometry(0.86, 0.03, 0.6),
+                new THREE.MeshStandardMaterial({ color: 0x00878f, roughness: 0.35, metalness: 0.15 })
+            );
+            ardPcb.position.set(0, 0.06, 0);
+            arduinoGroup.add(ardPcb);
+
+            // Silver USB Type-B Port
+            const usbPort = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.13, 0.16), aluminumMat);
+            usbPort.position.set(-0.38, 0.13, -0.14);
+            arduinoGroup.add(usbPort);
+
+            // Black DC Barrel Jack
+            const dcJack = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.12, 0.12), blackPlasticMat);
+            dcJack.position.set(-0.38, 0.12, 0.16);
+            arduinoGroup.add(dcJack);
+
+            // ATmega328P DIP Microcontroller Chip
+            const atmega = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.04, 0.1), blackPlasticMat);
+            atmega.position.set(0.1, 0.09, 0.06);
+            arduinoGroup.add(atmega);
+
+            // Female Pin Headers (Digital & Analog)
+            const header1 = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.08, 0.05), blackPlasticMat);
+            header1.position.set(0.08, 0.11, -0.24);
+            arduinoGroup.add(header1);
+
+            const header2 = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.08, 0.05), blackPlasticMat);
+            header2.position.set(0.12, 0.11, 0.24);
+            arduinoGroup.add(header2);
+
+            // Power & Blink LEDs
+            const pwrLed = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.02, 0.03), new THREE.MeshBasicMaterial({ color: 0x22c55e }));
+            pwrLed.position.set(0.28, 0.08, -0.08);
+            arduinoGroup.add(pwrLed);
+
+            registerPart('arduino', arduinoGroup, new THREE.Vector3(-0.15, 0.04, 1.05));
+
+            // ------------------------------------------------------------------------
+            // F. 16x2 I2C LCD DISPLAY STAND (Front-Center-Right: x = 0.95, z = 1.05)
+            // ------------------------------------------------------------------------
+            const lcdGroup = new THREE.Group();
+
+            // Angled Stand Base
+            const standBase = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.05, 0.45), darkMetalMat);
+            standBase.position.set(0, 0.025, 0);
+            lcdGroup.add(standBase);
+
+            const standNeck = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.45, 0.08), darkMetalMat);
+            standNeck.position.set(0, 0.24, -0.05);
+            standNeck.rotation.x = -0.25;
+            lcdGroup.add(standNeck);
+
+            // LCD Housing Frame
+            const lcdFrame = new THREE.Group();
+            lcdFrame.position.set(0, 0.52, 0.02);
+            lcdFrame.rotation.x = -0.32;
+
+            const bezel = new THREE.Mesh(
+                new THREE.BoxGeometry(1.05, 0.54, 0.08),
+                new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4 })
+            );
+            lcdFrame.add(bezel);
+
+            // Illuminated Screen Face with Dynamic CanvasTexture
+            const screenMesh = new THREE.Mesh(
+                new THREE.PlaneGeometry(0.92, 0.42),
+                new THREE.MeshBasicMaterial({ map: lcdTexture })
+            );
+            screenMesh.position.set(0, 0, 0.042);
+            lcdFrame.add(screenMesh);
+
+            lcdGroup.add(lcdFrame);
+            registerPart('lcd', lcdGroup, new THREE.Vector3(0.95, 0.04, 1.05));
+
+            // ------------------------------------------------------------------------
+            // G. L298N MOTOR DRIVER MODULE (Front-Right: x = 2.05, z = 0.95)
+            // ------------------------------------------------------------------------
+            const driverGroup = new THREE.Group();
+
+            // Red L298N PCB
+            const redPcb = new THREE.Mesh(
+                new THREE.BoxGeometry(0.56, 0.03, 0.56),
+                new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.35 })
+            );
+            redPcb.position.set(0, 0.04, 0);
+            driverGroup.add(redPcb);
+
+            // Aluminum Heatsink Fin Block
+            const heatsink = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.28, 0.18), aluminumMat);
+            heatsink.position.set(0, 0.19, -0.08);
+            driverGroup.add(heatsink);
+
+            // Blue Screw Terminal Blocks
+            const termMat = new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.4 });
+            const term1 = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.11, 0.22), termMat);
+            term1.position.set(-0.2, 0.1, 0);
+            driverGroup.add(term1);
+
+            const term2 = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.11, 0.22), termMat);
+            term2.position.set(0.2, 0.1, 0);
+            driverGroup.add(term2);
+
+            const termPower = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.11, 0.12), termMat);
+            termPower.position.set(0, 0.1, 0.2);
+            driverGroup.add(termPower);
+
+            registerPart('driver', driverGroup, new THREE.Vector3(2.05, 0.04, 0.98));
+
+            // ------------------------------------------------------------------------
+            // H. ISOLATED POWER BANK (5V) & 12V ADAPTER (Front-Left: x = -1.45, z = 1.05)
+            // ------------------------------------------------------------------------
+            const powerGroup = new THREE.Group();
+
+            // Sleek White/Silver 5V Power Bank for Arduino
+            const pbBody = new THREE.Mesh(
+                new THREE.BoxGeometry(0.95, 0.18, 0.52),
+                new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.3, metalness: 0.2 })
+            );
+            pbBody.position.set(0, 0.09, 0);
+            powerGroup.add(pbBody);
+
+            // Power Bank Battery Charge Indicator LEDs
+            for (let i = 0; i < 4; i++) {
+                const led = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.03, 0.02, 0.03),
+                    new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+                );
+                led.position.set(-0.2 + i * 0.07, 0.185, 0.15);
+                powerGroup.add(led);
+            }
+
+            // Separate 12V Industrial Power Brick beside it
+            const brick12v = new THREE.Mesh(
+                new THREE.BoxGeometry(0.62, 0.22, 0.36),
+                new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.5 })
+            );
+            brick12v.position.set(0.05, 0.3, -0.04);
+            powerGroup.add(brick12v);
+
+            const led12v = new THREE.Mesh(
+                new THREE.BoxGeometry(0.04, 0.02, 0.04),
+                new THREE.MeshBasicMaterial({ color: 0x10b981 })
+            );
+            led12v.position.set(0.25, 0.415, 0.08);
+            powerGroup.add(led12v);
+
+            registerPart('power', powerGroup, new THREE.Vector3(-1.45, 0.04, 1.05));
+
+            // ------------------------------------------------------------------------
+            // I. COLLECTION BIN AT END OF BELT (Decorative / Functional Receiver)
+            // ------------------------------------------------------------------------
+            binGroup = new THREE.Group();
+            const binMat = new THREE.MeshStandardMaterial({
+                color: 0x1e293b,
+                roughness: 0.5,
+                metalness: 0.2,
+                transparent: true,
+                opacity: 0.85
+            });
+            const binBottom = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.04, 1.05), binMat);
+            binBottom.position.set(0, 0.02, 0);
+            binGroup.add(binBottom);
+
+            const wallF = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.45, 0.04), binMat);
+            wallF.position.set(0, 0.225, 0.5);
+            binGroup.add(wallF);
+
+            const wallB = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.45, 0.04), binMat);
+            wallB.position.set(0, 0.225, -0.5);
+            binGroup.add(wallB);
+
+            const wallR = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.45, 1.05), binMat);
+            wallR.position.set(0.4, 0.225, 0);
+            binGroup.add(wallR);
+
+            const wallL = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.32, 1.05), binMat);
+            wallL.position.set(-0.4, 0.16, 0);
+            binGroup.add(wallL);
+
+            binGroup.position.set(2.85, 0.04, -0.15);
+            scene.add(binGroup);
+
+            // ------------------------------------------------------------------------
+            // J. CONNECTING WIRES (Visual Jumper Cables between Components)
+            // ------------------------------------------------------------------------
+            buildConnectingWires();
+        }
+
+        function createWire(points, colorHex) {
+            const curve = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p)));
+            const geo = new THREE.TubeGeometry(curve, 24, 0.014, 8, false);
+            const mat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.45 });
+            const mesh = new THREE.Mesh(geo, mat);
+            scene.add(mesh);
+            return mesh;
+        }
+
+        function buildConnectingWires() {
+            // Power Bank USB to Arduino
+            createWire([[-1.0, 0.14, 1.05], [-0.75, 0.08, 0.95], [-0.55, 0.15, 0.91]], 0x38bdf8);
+            // Load Cell / HX711 to Arduino
+            createWire([[-0.98, 0.14, 0.17], [-0.7, 0.06, 0.55], [-0.1, 0.14, 0.82]], 0x22c55e);
+            createWire([[-0.98, 0.14, 0.21], [-0.66, 0.06, 0.58], [-0.06, 0.14, 0.82]], 0xf59e0b);
+            // Arduino I2C to LCD
+            createWire([[0.25, 0.14, 1.28], [0.55, 0.06, 1.32], [0.85, 0.25, 1.02]], 0xa855f7);
+            // Arduino PWM to L298N
+            createWire([[0.28, 0.14, 0.82], [1.1, 0.06, 0.72], [1.85, 0.14, 0.98]], 0xf43f5e);
+            // L298N to DC Motor
+            createWire([[2.25, 0.14, 0.98], [2.45, 0.08, 0.15], [2.26, 0.65, -0.92]], 0xeab308);
+            // Sensor to Arduino
+            createWire([[-0.58, 0.1, 0.41], [-0.45, 0.06, 0.65], [-0.18, 0.14, 0.82]], 0xef4444);
+        }
+
+        // ============================================================================
+        // 5. FLOATING 3D LABELS & CAMERA FOCUS SYSTEM
+        // ============================================================================
+        function createFloatingLabels() {
+            const layer = document.getElementById('labels-layer');
+            layer.innerHTML = '';
+
+            PARTS_DATA.forEach(part => {
+                const el = document.createElement('div');
+                el.className = 'pin-label';
+                el.id = `pin-${part.id}`;
+                el.innerHTML = `
+                    <div class="pin-badge px-2.5 py-1 rounded-lg bg-slate-900/90 border border-slate-600/80 text-slate-100 text-[11px] font-bold shadow-lg whitespace-nowrap flex items-center gap-1.5 backdrop-blur-md">
+                        <i class="fa-solid ${part.icon}" style="color: ${part.color}"></i>
+                        <span>${part.name}</span>
+                    </div>
+                    <div class="pin-stem"></div>
+                    <div class="pin-dot"></div>
+                `;
+                el.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    focusOnPart(part.id);
+                });
+                layer.appendChild(el);
+                labelElements[part.id] = el;
+            });
+        }
+
+        function updateFloatingLabelsPositions() {
+            const layer = document.getElementById('labels-layer');
+            if (!showLabels) {
+                layer.style.display = 'none';
+                return;
+            }
+            layer.style.display = 'block';
+
+            PARTS_DATA.forEach(part => {
+                const group = partGroups[part.id];
+                const el = labelElements[part.id];
+                if (!group || !el) return;
+
+                const worldPos = group.position.clone().add(part.anchorOffset);
+                const projected = worldPos.project(camera);
+
+                // Hide if behind camera
+                if (projected.z > 1) {
+                    el.style.opacity = '0';
+                    el.style.pointerEvents = 'none';
+                    return;
+                }
+
+                const x = (projected.x * 0.5 + 0.5) * window.innerWidth;
+                const y = (-(projected.y * 0.5) + 0.5) * window.innerHeight;
+
+                el.style.left = `${x}px`;
+                el.style.top = `${y}px`;
+                el.style.opacity = '1';
+                el.style.pointerEvents = 'auto';
+            });
+        }
+
+        function focusOnPart(partId) {
+            const part = PARTS_DATA.find(p => p.id === partId);
+            const group = partGroups[partId];
+            if (!part || !group) return;
+
+            selectedPartId = partId;
+
+            // Highlight active pin
+            Object.keys(labelElements).forEach(id => {
+                labelElements[id].classList.toggle('active-pin', id === partId);
+            });
+
+            // Highlight active item in sidebar list
+            document.querySelectorAll('.part-list-item').forEach(item => {
+                const isMatch = item.dataset.id === partId;
+                item.classList.toggle('border-sky-400', isMatch);
+                item.classList.toggle('bg-sky-950/50', isMatch);
+            });
+
+            // Calculate smooth camera target
+            const center = group.position.clone().add(new THREE.Vector3(0, 0.45, 0));
+            targetLookAt.copy(center);
+            targetCamPos.copy(center).add(part.camOffset);
+            isCameraAnimating = true;
+
+            // Populate & Show Bottom Presentation Card
+            const card = document.getElementById('inspector-card');
+            document.getElementById('insp-title').textContent = part.name;
+            document.getElementById('insp-badge').textContent = part.enName;
+            document.getElementById('insp-subtitle').textContent = part.role;
+            document.getElementById('insp-desc').textContent = part.description;
+            document.getElementById('insp-wiring').textContent = part.wiring;
+            document.getElementById('insp-note').textContent = part.note;
+
+            const iconEl = document.getElementById('insp-icon');
+            iconEl.className = `fa-solid ${part.icon}`;
+            iconEl.style.color = part.color;
+
+            card.classList.remove('translate-y-40', 'opacity-0', 'pointer-events-none');
+        }
+
+        function closeInspector() {
+            selectedPartId = null;
+            Object.values(labelElements).forEach(el => el.classList.remove('active-pin'));
+            document.querySelectorAll('.part-list-item').forEach(item => {
+                item.classList.remove('border-sky-400', 'bg-sky-950/50');
+            });
+            const card = document.getElementById('inspector-card');
+            card.classList.add('translate-y-40', 'opacity-0', 'pointer-events-none');
+        }
+
+        function resetCamera() {
+            closeInspector();
+            targetCamPos.copy(DEFAULT_CAM_POS);
+            targetLookAt.copy(DEFAULT_LOOK_AT);
+            isCameraAnimating = true;
+        }
+
+        // ============================================================================
+        // 6. WASTE ITEM WEIGHT & CONVEYOR SIMULATION
+        // ============================================================================
+        function spawnWaste(type) {
+            let weight = 25;
+            let label = 'علبة بلاستيك';
+            let mesh;
+
+            if (type === 'random') {
+                const types = ['plastic', 'metal', 'glass'];
+                type = types[Math.floor(Math.random() * types.length)];
+                weight = Math.floor(Math.random() * 165) + 15;
+            } else if (type === 'plastic') {
+                weight = 25;
+                label = 'علبة بلاستيك';
+            } else if (type === 'metal') {
+                weight = 45;
+                label = 'علبة معدنية';
+            } else if (type === 'glass') {
+                weight = 120;
+                label = 'قنينة زجاجية';
+            }
+
+            if (type === 'plastic') {
+                const geo = new THREE.CylinderGeometry(0.11, 0.12, 0.34, 18);
+                const mat = new THREE.MeshStandardMaterial({
+                    color: 0x38bdf8,
+                    transparent: true,
+                    opacity: 0.82,
+                    roughness: 0.2
+                });
+                mesh = new THREE.Mesh(geo, mat);
+            } else if (type === 'metal') {
+                const geo = new THREE.CylinderGeometry(0.12, 0.12, 0.24, 20);
+                const mat = new THREE.MeshStandardMaterial({
+                    color: 0xf59e0b,
+                    metalness: 0.85,
+                    roughness: 0.25
+                });
+                mesh = new THREE.Mesh(geo, mat);
+            } else {
+                const geo = new THREE.CylinderGeometry(0.08, 0.14, 0.38, 20);
+                const mat = new THREE.MeshStandardMaterial({
+                    color: 0x10b981,
+                    roughness: 0.15,
+                    metalness: 0.1
+                });
+                mesh = new THREE.Mesh(geo, mat);
+            }
+
+            mesh.castShadow = true;
+            mesh.receiveShadow = true;
+
+            // Drop directly above the Weighing Platform (x = -1.25, z = -0.15)
+            const startX = -1.25;
+            const startZ = -0.15 + (Math.random() - 0.5) * 0.12;
+            const surfaceY = 0.79 + (mesh.geometry.parameters.height / 2);
+            mesh.position.set(startX, surfaceY + 0.95, startZ);
+            scene.add(mesh);
+
+            activeItems.push({
+                mesh,
+                weight,
+                label,
+                stage: 'dropping', // dropping -> weighing -> transferring -> on_belt -> falling_in_bin
+                timer: 0,
+                surfaceY,
+                counted: false,
+                velY: 0
+            });
+
+            appendLog(`[INPUT] قطعة جديدة (${label}) وضعت على طاولة الوزن...`, 'text-slate-300');
+        }
+
+        function updateSimulation(dt) {
+            // Animate Conveyor Belt Texture & Rollers
+            if (isBeltRunning && beltTexture) {
+                const speed = 0.85 * beltSpeedMultiplier;
+                beltTexture.offset.x -= speed * dt * 0.65;
+                if (rollerFront) rollerFront.rotation.z -= speed * dt * 4.5;
+                if (rollerRear) rollerRear.rotation.z -= speed * dt * 4.5;
+            }
+
+            // Animate Exploded View Positions Smoothly
+            const targetExplode = isExploded ? 1 : 0;
+            explodeProgress += (targetExplode - explodeProgress) * Math.min(1, dt * 6);
+
+            PARTS_DATA.forEach(part => {
+                const group = partGroups[part.id];
+                if (!group) return;
+                const offset = part.explodeOffset.clone().multiplyScalar(explodeProgress);
+                group.position.copy(group.userData.basePos).add(offset);
+            });
+
+            // Animate Waste Items through Weighing Table -> Sensor -> Conveyor -> Bin
+            let platformHasItem = false;
+
+            for (let i = activeItems.length - 1; i >= 0; i--) {
+                const item = activeItems[i];
+                const m = item.mesh;
+
+                if (item.stage === 'dropping') {
+                    platformHasItem = true;
+                    item.velY -= 9.8 * dt;
+                    m.position.y += item.velY * dt;
+                    if (m.position.y <= item.surfaceY) {
+                        m.position.y = item.surfaceY;
+                        item.stage = 'weighing';
+                        item.timer = 0;
+
+                        // Update live current weight on HUD & LCD
+                        currentWeight = item.weight;
+                        lcdStatusText = `WEIGHING: ${item.weight}g`;
+                        updateTelemetryUI();
+                        appendLog(`[HX711] قراءة الوزن مستقرة: ${item.weight.toFixed(1)}g`, 'text-amber-300');
+                    }
+                } else if (item.stage === 'weighing') {
+                    platformHasItem = true;
+                    item.timer += dt;
+                    // Pause 1.1s on Load Cell so presenter & audience can see LCD reading
+                    if (item.timer >= 1.1) {
+                        item.stage = 'transferring';
+                        lcdStatusText = 'MOVING TO BELT';
+                        updateLCDCanvas();
+                    }
+                } else if (item.stage === 'transferring') {
+                    // Slide from weighing platform (-1.25) onto belt start (-0.58)
+                    if (!isBeltRunning) continue;
+                    const moveSpeed = 1.05 * beltSpeedMultiplier;
+                    m.position.x += moveSpeed * dt;
+                    m.position.y = item.surfaceY + 0.06;
+
+                    // Trigger IR Sensor when passing x = -0.58
+                    if (!item.counted && m.position.x >= -0.58) {
+                        item.counted = true;
+                        itemCount += 1;
+                        totalWeight += item.weight;
+                        currentWeight = 0;
+                        lcdStatusText = `TOT:${totalWeight.toFixed(0)}g OK`;
+                        updateTelemetryUI();
+
+                        // Flash IR Sensor LED
+                        if (sensorLedMesh) sensorLedMesh.material.color.setHex(0xef4444);
+                        setTimeout(() => {
+                            if (sensorLedMesh) sensorLedMesh.material.color.setHex(0x22c55e);
+                        }, 300);
+
+                        appendLog(`[IR-SENSOR] عبور قطعة #${itemCount} | الإجمالي: ${totalWeight.toFixed(1)}g`, 'text-emerald-400');
+                        item.stage = 'on_belt';
+                    }
+                } else if (item.stage === 'on_belt') {
+                    if (!isBeltRunning) continue;
+                    const moveSpeed = 1.15 * beltSpeedMultiplier;
+                    m.position.x += moveSpeed * dt;
+
+                    // Reach end of conveyor belt (x = 2.32)
+                    if (m.position.x >= 2.32) {
+                        item.stage = 'falling_in_bin';
+                        item.velY = 0;
+                    }
+                } else if (item.stage === 'falling_in_bin') {
+                    item.velY -= 9.8 * dt;
+                    m.position.x += 0.55 * dt;
+                    m.position.y += item.velY * dt;
+                    m.rotation.z -= 2.5 * dt;
+
+                    if (m.position.y <= 0.25) {
+                        scene.remove(m);
+                        activeItems.splice(i, 1);
+                    }
+                }
+            }
+
+            if (!platformHasItem && currentWeight !== 0) {
+                currentWeight = 0;
+                updateTelemetryUI();
+            }
+        }
+
+        // ============================================================================
+        // 7. UI CONTROLS, TABS, RAYCASTING & ANIMATION LOOP
+        // ============================================================================
+        function updateTelemetryUI() {
+            document.getElementById('hud-current-weight').textContent = `${currentWeight.toFixed(1)} g`;
+            document.getElementById('hud-total-weight').textContent = `${totalWeight.toFixed(1)} g`;
+            document.getElementById('hud-item-count').textContent = `${itemCount}`;
+            updateLCDCanvas();
+        }
+
+        function appendLog(msg, colorClass = 'text-slate-300') {
+            const log = document.getElementById('serial-log');
+            const line = document.createElement('div');
+            line.className = colorClass;
+            line.textContent = msg;
+            log.appendChild(line);
+            log.scrollTop = log.scrollHeight;
+        }
+
+        function toggleExplode() {
+            isExploded = !isExploded;
+            const btn = document.getElementById('btn-explode');
+            const txt = document.getElementById('txt-explode');
+            if (isExploded) {
+                txt.textContent = 'تجميع المشروع';
+                btn.classList.add('bg-amber-600/30', 'border-amber-400/60', 'text-amber-200');
+            } else {
+                txt.textContent = 'تفكيك المشروع';
+                btn.classList.remove('bg-amber-600/30', 'border-amber-400/60', 'text-amber-200');
+            }
+        }
+
+        function toggleLabels() {
+            showLabels = !showLabels;
+            const txt = document.getElementById('txt-labels');
+            const btn = document.getElementById('btn-labels');
+            txt.textContent = showLabels ? 'إخفاء التسميات' : 'إظهار التسميات';
+            btn.classList.toggle('opacity-60', !showLabels);
+        }
+
+        function toggleBelt() {
+            isBeltRunning = !isBeltRunning;
+            const txt = document.getElementById('txt-belt');
+            const icon = document.getElementById('icon-belt');
+            const btn = document.getElementById('btn-belt');
+
+            if (isBeltRunning) {
+                txt.textContent = 'الحزام: يعمل';
+                icon.className = 'fa-solid fa-play text-emerald-400';
+                btn.className = 'px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all bg-emerald-600/25 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-600/40';
+                appendLog('[MOTOR] تشغيل الحزام الناقل (ON)', 'text-emerald-400');
+            } else {
+                txt.textContent = 'الحزام: متوقف';
+                icon.className = 'fa-solid fa-pause text-rose-400';
+                btn.className = 'px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all bg-rose-600/25 text-rose-300 border border-rose-500/40 hover:bg-rose-600/40';
+                appendLog('[MOTOR] إيقاف الحزام الناقل (OFF)', 'text-rose-400');
+            }
+        }
+
+        function updateBeltSpeed(val) {
+            beltSpeedMultiplier = val / 100;
+            document.getElementById('speed-value').textContent = `${val}%`;
+        }
+
+        function resetCounters() {
+            currentWeight = 0;
+            totalWeight = 0;
+            itemCount = 0;
+            lcdStatusText = 'READY - SYSTEM OK';
+            activeItems.forEach(item => scene.remove(item.mesh));
+            activeItems = [];
+            updateTelemetryUI();
+            appendLog('[RESET] تم تصفير العداد والأوزان بنجاح.', 'text-sky-400');
+        }
+
+        function toggleSidebar() {
+            isSidebarOpen = !isSidebarOpen;
+            const drawer = document.getElementById('side-drawer');
+            if (isSidebarOpen) {
+                drawer.classList.remove('translate-x-[110%]');
+            } else {
+                drawer.classList.add('translate-x-[110%]');
+            }
+        }
+
+        function switchTab(tabName) {
+            const simPanel = document.getElementById('panel-sim');
+            const partsPanel = document.getElementById('panel-parts');
+            const tabSim = document.getElementById('tab-sim');
+            const tabParts = document.getElementById('tab-parts');
+
+            if (tabName === 'sim') {
+                simPanel.classList.remove('hidden');
+                partsPanel.classList.add('hidden');
+                tabSim.className = 'py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all bg-sky-600 text-white shadow-md shadow-sky-600/30';
+                tabParts.className = 'py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all text-slate-400 hover:text-white hover:bg-slate-800/70';
+            } else {
+                simPanel.classList.add('hidden');
+                partsPanel.classList.remove('hidden');
+                tabParts.className = 'py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all bg-sky-600 text-white shadow-md shadow-sky-600/30';
+                tabSim.className = 'py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all text-slate-400 hover:text-white hover:bg-slate-800/70';
+            }
+        }
+
+        function populatePartsList() {
+            const list = document.getElementById('parts-list');
+            list.innerHTML = '';
+
+            PARTS_DATA.forEach(part => {
+                const btn = document.createElement('button');
+                btn.dataset.id = part.id;
+                btn.className = 'part-list-item w-full text-right p-3 rounded-xl bg-slate-800/70 hover:bg-slate-800 border border-slate-700/80 transition-all flex items-start gap-3 group';
+                btn.innerHTML = `
+                    <div class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 mt-0.5 bg-slate-900 border border-slate-700 group-hover:scale-105 transition-transform" style="color: ${part.color}">
+                        <i class="fa-solid ${part.icon}"></i>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-bold text-white truncate">${part.name}</span>
+                            <i class="fa-solid fa-crosshairs text-[11px] text-slate-500 group-hover:text-sky-400 transition-colors"></i>
+                        </div>
+                        <p class="text-[11px] text-slate-400 mt-0.5 line-clamp-1">${part.role}</p>
+                    </div>
+                `;
+                btn.addEventListener('click', () => focusOnPart(part.id));
+                list.appendChild(btn);
+            });
+        }
+
+        function onPointerDown(event) {
+            pointerDownPos = { x: event.clientX, y: event.clientY };
+        }
+
+        function onPointerUp(event) {
+            // Only trigger click if pointer didn't drag/orbit
+            const dist = Math.hypot(event.clientX - pointerDownPos.x, event.clientY - pointerDownPos.y);
+            if (dist > 6) return;
+
+            mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+            mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+
+            raycaster.setFromCamera(mouse, camera);
+            const intersects = raycaster.intersectObjects(partMeshesForRaycast, false);
+
+            if (intersects.length > 0) {
+                const partId = intersects[0].object.userData.partId;
+                if (partId) {
+                    focusOnPart(partId);
+                }
+            }
+        }
+
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        const clock = new THREE.Clock();
+        function animate() {
+            requestAnimationFrame(animate);
+            const dt = Math.min(clock.getDelta(), 0.05);
+
+            updateSimulation(dt);
+
+            // Smooth Camera Focus Transition
+            if (isCameraAnimating) {
+                camera.position.lerp(targetCamPos, Math.min(1, dt * 5));
+                controls.target.lerp(targetLookAt, Math.min(1, dt * 5));
+                if (camera.position.distanceTo(targetCamPos) < 0.03 && controls.target.distanceTo(targetLookAt) < 0.03) {
+                    isCameraAnimating = false;
+                }
+            }
+
+            controls.update();
+            updateFloatingLabelsPositions();
+            renderer.render(scene, camera);
+        }
+
+        window.onload = function () {
+            initScene();
+            animate();
+        };
+    </script>
+
+</body></html>
